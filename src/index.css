@@ -579,13 +579,13 @@ body {
     font-weight: 700;
 }
 
-/* ══ CAPA INTERATIVA MOBILE-FIRST COM CORAÇÕES SVG DINÂMICOS ══ */
+/* ══ CAPA INTERATIVA MOBILE-FIRST COM IMAGEM DE FUNDO E CORAÇÕES SEGUINDO O MOUSE ══ */
 .cover-wrapper {
     position: relative;
     width: 100%;
     height: 190px;
     overflow: hidden;
-    background: linear-gradient(135deg, #fce7e9 0%, #f5d0d4 55%, #ecc1c6 100%);
+    background: #fde5e9;
 }
 
 @media (min-width: 769px) {
@@ -597,15 +597,17 @@ body {
 .cover-pattern {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.55) 0%, transparent 45%),
-                      radial-gradient(circle at 82% 72%, rgba(212, 139, 144, 0.25) 0%, transparent 50%);
+    background-image: url('/assets/aistudio/file_000000003c90820eb9099049641b7fe1__1__df5e8870.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     pointer-events: none;
 }
 
 .cover-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(253, 230, 232, .12) 0%, rgba(223, 178, 181, .22) 65%, rgba(201, 150, 153, .42) 100%);
+    background: linear-gradient(180deg, rgba(253, 230, 232, .04) 0%, rgba(223, 178, 181, .08) 70%, rgba(201, 150, 153, .18) 100%);
     pointer-events: none;
 }
 
@@ -630,13 +632,6 @@ body {
     will-change: transform, opacity;
     transition: opacity 0.25s ease;
     pointer-events: none;
-}
-
-.vector-heart {
-    position: absolute;
-    will-change: transform;
-    filter: drop-shadow(0 6px 12px rgba(175, 68, 86, 0.16));
-    transition: opacity 0.3s ease;
 }
 
 .cursor-follower-heart {
@@ -960,6 +955,10 @@ html.a11y-high-contrast .mobile-bottom-item.active {
 html.a11y-high-contrast .cover-wrapper {
     background: #111111;
     border-bottom: 1.5px solid #ffd166;
+}
+
+html.a11y-high-contrast .cover-pattern {
+    background-image: none;
 }
 
 html.a11y-high-contrast .side-menu,
