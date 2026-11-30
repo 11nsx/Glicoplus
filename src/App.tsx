@@ -7,6 +7,17 @@ interface MenuItem {
   active?: boolean;
 }
 
+interface AmbientHeart {
+  id: number;
+  xPct: number;
+  yPct: number;
+  size: number;
+  baseRotate: number;
+  depth: number;
+  fill: string;
+  opacity: number;
+}
+
 const SAUDE_LINKS: MenuItem[] = [
   { label: 'Página Inicial', href: '/', icon: 'fa-home', active: true },
   { label: 'Acesso a Consultas e Exames', href: '/saude/consulta-exames.html', icon: 'fa-stethoscope' },
@@ -32,6 +43,17 @@ const DIREITOS_LINKS: MenuItem[] = [
   { label: 'Políticas Públicas para Pessoas com Diabetes', href: '/direitos/politicas-publicas.html', icon: 'fa-balance-scale' },
   { label: 'Responsabilidade do Estado', href: '/direitos/responsabilidade-estado.html', icon: 'fa-balance-scale' },
   { label: 'Tratamentos Não Disponibilizados pelo SUS', href: '/direitos/tratamentos-nao-disponibilizados.html', icon: 'fa-balance-scale' },
+];
+
+const AMBIENT_HEARTS: AmbientHeart[] = [
+  { id: 1, xPct: 8, yPct: 24, size: 28, baseRotate: -14, depth: 0.45, fill: '#d66e7b', opacity: 0.52 },
+  { id: 2, xPct: 19, yPct: 68, size: 36, baseRotate: 12, depth: 0.78, fill: '#c85263', opacity: 0.45 },
+  { id: 3, xPct: 31, yPct: 20, size: 22, baseRotate: -8, depth: 0.36, fill: '#e08d97', opacity: 0.58 },
+  { id: 4, xPct: 44, yPct: 58, size: 26, baseRotate: 16, depth: 0.62, fill: '#d66e7b', opacity: 0.40 },
+  { id: 5, xPct: 63, yPct: 22, size: 32, baseRotate: -11, depth: 0.72, fill: '#c85263', opacity: 0.48 },
+  { id: 6, xPct: 76, yPct: 64, size: 24, baseRotate: 9, depth: 0.50, fill: '#e08d97', opacity: 0.55 },
+  { id: 7, xPct: 88, yPct: 28, size: 34, baseRotate: -16, depth: 0.85, fill: '#c85263', opacity: 0.44 },
+  { id: 8, xPct: 93, yPct: 74, size: 20, baseRotate: 14, depth: 0.42, fill: '#d66e7b', opacity: 0.50 },
 ];
 
 const LOGO_LOCAL_PATH = '/assets/aistudio/Logo_Glico_Mais_94ad8d9e.png';
@@ -99,6 +121,7 @@ export function App() {
   const haloRef = useRef<HTMLDivElement | null>(null);
   const cursorLeadRef = useRef<HTMLDivElement | null>(null);
   const cursorTrailRef = useRef<HTMLDivElement | null>(null);
+  const ambientRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const openMenu = (scrollToDireitos = false) => {
     setIsMenuOpen(true);
@@ -206,6 +229,11 @@ export function App() {
       if (haloRef.current) haloRef.current.style.opacity = '0';
       if (cursorLeadRef.current) cursorLeadRef.current.style.opacity = '0';
       if (cursorTrailRef.current) cursorTrailRef.current.style.opacity = '0';
+      ambientRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const h = AMBIENT_HEARTS[idx];
+        el.style.transform = `translate3d(0px, 0px, 0) rotate(${h.baseRotate}deg)`;
+      });
       return;
     }
 
@@ -218,15 +246,33 @@ export function App() {
       leadY: rectInit.height * 0.5,
       trailX: rectInit.width * 0.5,
       trailY: rectInit.height * 0.5,
+      normX: 0,
+      normY: 0,
+      currNormX: 0,
+      currNormY: 0,
     };
 
     let rafId = 0;
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const t = now * 0.0012;
+      state.currNormX += (state.normX - state.currNormX) * 0.08;
+      state.currNormY += (state.normY - state.currNormY) * 0.08;
       state.leadX += (state.targetX - state.leadX) * 0.16;
       state.leadY += (state.targetY - state.leadY) * 0.16;
       state.trailX += (state.leadX - state.trailX) * 0.09;
       state.trailY += (state.leadY - state.trailY) * 0.09;
+
+      ambientRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const h = AMBIENT_HEARTS[idx];
+        const idleY = Math.sin(t + idx * 0.9) * 5;
+        const idleX = Math.cos(t * 0.75 + idx * 0.7) * 3;
+        const parallaxX = state.currNormX * 28 * h.depth + idleX;
+        const parallaxY = state.currNormY * 18 * h.depth + idleY;
+        const tilt = h.baseRotate + state.currNormX * 10 * h.depth;
+        el.style.transform = `translate3d(${parallaxX.toFixed(1)}px, ${parallaxY.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)`;
+      });
 
       if (haloRef.current) {
         haloRef.current.style.transform = `translate3d(${state.leadX.toFixed(1)}px, ${state.leadY.toFixed(1)}px, 0)`;
@@ -259,10 +305,14 @@ export function App() {
       state.active = true;
       state.targetX = x;
       state.targetY = y;
+      state.normX = (x / rect.width - 0.5) * 2;
+      state.normY = (y / rect.height - 0.5) * 2;
     };
 
     const onPointerLeave = () => {
       state.active = false;
+      state.normX = 0;
+      state.normY = 0;
     };
 
     coverEl.addEventListener('pointermove', onPointerMove);
@@ -517,12 +567,28 @@ export function App() {
         </div>
       </aside>
 
-      {/* FOTO DE CAPA COM IMAGEM DE FUNDO E CORAÇÕES SEGUINDO O MOUSE */}
+      {/* FOTO DE CAPA COM CORAÇÕES SVG DINÂMICOS SEGUINDO O MOUSE */}
       <div className="cover-wrapper" ref={coverRef}>
         <div className="cover-pattern" aria-hidden="true"></div>
         <div className="cover-overlay" aria-hidden="true"></div>
         <div className="cover-hearts-layer" aria-hidden="true">
           <div className="cover-cursor-halo" ref={haloRef}></div>
+          {AMBIENT_HEARTS.map((heart, idx) => (
+            <div
+              key={heart.id}
+              ref={(el) => {
+                ambientRefs.current[idx] = el;
+              }}
+              className="vector-heart"
+              style={{
+                left: `${heart.xPct}%`,
+                top: `${heart.yPct}%`,
+                opacity: heart.opacity,
+              }}
+            >
+              <HeartSvg size={heart.size} fill={heart.fill} />
+            </div>
+          ))}
           <div className="cursor-follower-heart" ref={cursorTrailRef}>
             <HeartSvg size={22} fill="#e68c98" />
           </div>
