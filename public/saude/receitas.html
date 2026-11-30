@@ -326,6 +326,7 @@
 
         </style>
 
+    <link rel="stylesheet" href="../assets/glico-shared.css">
 </head>
 
 
@@ -382,7 +383,7 @@
             <div class="side-menu-label">Direitos &amp; SUS</div>
             <a href="../direitos/acoes-judiciais.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Ações Judiciais (Medicamentos)</a>
             <a href="../direitos/aposentadoria-bpc-loas.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Aposentadoria / BPC / LOAS</a>
-            <a href="../direitos/canais-denuncia.html" class="side-menu-item"><i class="fa fa-bullhorn"></i> Canais de Denúncia e Reclamação</a>
+            <a href="../direitos/canais-denuncia.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Canais de Denúncia e Reclamação</a>
             <a href="../direitos/medicamentos-fora-relacao.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Como Solicitar Medicamentos (Fora da Relação Oficial)</a>
             <a href="../direitos/criterios-justica.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Critérios para Conseguir Medicamentos pela Justiça</a>
             <a href="../direitos/defensoria-publica.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Defensoria Pública e Assistência Jurídica Gratuita</a>
@@ -391,7 +392,7 @@
             <a href="../direitos/vulnerabilidade.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Direitos da Pessoa com Diabetes em Situação de Vulnerabilidade</a>
             <a href="../direitos/incorporacao-conitec.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Incorporação de Novos Medicamentos ao SUS</a>
             <a href="../direitos/instrumentos-juridicos.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Instrumentos Jurídicos Aplicáveis</a>
-            <a href="../direitos/medicamentos-insumos-sus.html" class="side-menu-item"><i class="fa fa-medkit"></i> Medicamentos e Insumos Fornecidos pelo SUS</a>
+            <a href="../direitos/medicamentos-insumos-sus.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Medicamentos e Insumos Fornecidos pelo SUS</a>
             <a href="../direitos/politicas-publicas.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Políticas Públicas para Pessoas com Diabetes</a>
             <a href="../direitos/responsabilidade-estado.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Responsabilidade do Estado</a>
             <a href="../direitos/tratamentos-nao-disponibilizados.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Tratamentos Não Disponibilizados pelo SUS</a>
@@ -402,6 +403,12 @@
 
         <!-- LIVRO -->
 
+        <main id="conteudo-principal" tabindex="-1">
+        <div class="receitas-toolbar" aria-label="Controles do livro de receitas">
+                <button type="button" class="receitas-nav-btn" id="btn-prev-page" aria-label="Página anterior"><i class="fa fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                <span class="receitas-page-status" id="receitas-page-status" aria-live="polite">Capa</span>
+                <button type="button" class="receitas-nav-btn" id="btn-next-page" aria-label="Próxima página">Próxima <i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
         <div class="livro-container">
 
                 <div id="livro">
@@ -556,13 +563,15 @@
 
 
 
+        </main>
+
         <!-- MODAL DA RECEITA -->
 
-        <div id="modal">
+        <div id="modal" role="dialog" aria-modal="true" aria-label="Visualização ampliada da receita" aria-hidden="true">
 
-                <span id="fechar"><i class="fa fa-times"></i></span>
+                <button type="button" id="fechar" aria-label="Fechar visualização ampliada"><i class="fa fa-times" aria-hidden="true"></i></button>
 
-                <img id="imagem-grande">
+                <img id="imagem-grande" alt="Página ampliada do livro de receitas GLICO+">
 
         </div>
 
@@ -577,62 +586,80 @@
 
 
                 /* ESPERA PAGINA CARREGAR */
-
+                function updatePageStatus() {
+                        const statusEl = document.getElementById("receitas-page-status");
+                        if (!statusEl || !pageFlip) return;
+                        const current = pageFlip.getCurrentPageIndex() + 1;
+                        const total = pageFlip.getPageCount();
+                        statusEl.textContent = current === 1 ? "Capa (" + current + "/" + total + ")" : "Página " + current + " de " + total;
+                }
                 window.addEventListener("load", function () {
-
-                        pageFlip = new St.PageFlip(
-                                document.getElementById("livro"),
-                                {
-                                        width: 500,
-                                        height: 700,
-                                        showCover: true,
-                                        maxShadowOpacity: 0.5
-                                }
-                        );
-
+                        const isMobile = window.innerWidth < 769;
+                        const pageW = isMobile ? Math.min(420, Math.max(270, window.innerWidth - 36)) : 500;
+                        const pageH = Math.round(pageW * 1.4);
+                        pageFlip = new St.PageFlip(document.getElementById("livro"), {
+                                width: pageW,
+                                height: pageH,
+                                size: "stretch",
+                                minWidth: 260,
+                                maxWidth: 520,
+                                minHeight: 364,
+                                maxHeight: 728,
+                                usePortrait: isMobile,
+                                showCover: true,
+                                maxShadowOpacity: 0.5
+                        });
                         pageFlip.loadFromHTML(document.querySelectorAll(".pagina"));
-
+                        updatePageStatus();
                         pageFlip.on("flip", () => {
-
+                                updatePageStatus();
                                 som.currentTime = 0;
                                 som.play().catch(() => {});
-
                         });
-
                 });
-
-
-                /* MODAL DA RECEITA */
-
+                const prevBtn = document.getElementById("btn-prev-page");
+                const nextBtn = document.getElementById("btn-next-page");
+                if (prevBtn) prevBtn.addEventListener("click", () => { if (pageFlip) pageFlip.flipPrev(); });
+                if (nextBtn) nextBtn.addEventListener("click", () => { if (pageFlip) pageFlip.flipNext(); });
                 const modal = document.getElementById("modal");
                 const imgGrande = document.getElementById("imagem-grande");
-
-                document.querySelectorAll(".pagina img").forEach(img => {
-                        img.addEventListener("click", function (e) {
-                                e.stopPropagation(); // impede virar página
-                                imgGrande.src = this.src;
-                                modal.style.display = "flex";
-
-                        });
-
-                });
-
-
-                /* FECHAR MODAL */
-
-                document.getElementById("fechar").onclick = () => {
-
+                const fecharBtn = document.getElementById("fechar");
+                let lastZoomTrigger = null;
+                function openZoomModal(src, triggerEl) {
+                        lastZoomTrigger = triggerEl || null;
+                        imgGrande.src = src;
+                        modal.style.display = "flex";
+                        modal.setAttribute("aria-hidden", "false");
+                        if (fecharBtn) fecharBtn.focus();
+                }
+                function closeZoomModal() {
                         modal.style.display = "none";
-
-                };
-
-        
-                modal.addEventListener("click", function (e) {
-                        if (e.target === modal) modal.style.display = "none";
+                        modal.setAttribute("aria-hidden", "true");
+                        if (lastZoomTrigger && typeof lastZoomTrigger.focus === "function") {
+                                lastZoomTrigger.focus();
+                                lastZoomTrigger = null;
+                        }
+                }
+                document.querySelectorAll(".pagina img").forEach((img, idx) => {
+                        img.setAttribute("alt", idx === 0 ? "Capa do livro de receitas GLICO+" : "Receita GLICO+ página " + idx);
+                        img.setAttribute("tabindex", "0");
+                        img.setAttribute("role", "button");
+                        img.setAttribute("aria-label", "Ampliar página " + (idx === 0 ? "da capa" : idx) + " do livro de receitas");
+                        img.addEventListener("click", function (e) {
+                                e.stopPropagation();
+                                openZoomModal(this.src, this);
+                        });
+                        img.addEventListener("keydown", function (e) {
+                                if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        openZoomModal(this.src, this);
+                                }
+                        });
                 });
-                document.addEventListener("keydown", function (e) {
-                        if (e.key === "Escape") modal.style.display = "none";
-                });
+                if (fecharBtn) fecharBtn.onclick = closeZoomModal;
+                modal.addEventListener("click", function (e) { if (e.target === modal) closeZoomModal(); });
+                document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoomModal(); });
 
                 (function () {
                         const hamburgerBtn = document.getElementById('hamburger-btn');
@@ -663,6 +690,7 @@
             });
         })();
     </script>
+    <script src="../assets/glico-shared.js" defer></script>
 </body>
 
 </html>

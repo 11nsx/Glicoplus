@@ -1308,6 +1308,7 @@
         }
 
     </style>
+    <link rel="stylesheet" href="../assets/glico-shared.css">
 </head>
 
 <body>
@@ -1363,7 +1364,7 @@
             <div class="side-menu-label">Direitos &amp; SUS</div>
             <a href="../direitos/acoes-judiciais.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Ações Judiciais (Medicamentos)</a>
             <a href="../direitos/aposentadoria-bpc-loas.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Aposentadoria / BPC / LOAS</a>
-            <a href="../direitos/canais-denuncia.html" class="side-menu-item"><i class="fa fa-bullhorn"></i> Canais de Denúncia e Reclamação</a>
+            <a href="../direitos/canais-denuncia.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Canais de Denúncia e Reclamação</a>
             <a href="../direitos/medicamentos-fora-relacao.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Como Solicitar Medicamentos (Fora da Relação Oficial)</a>
             <a href="../direitos/criterios-justica.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Critérios para Conseguir Medicamentos pela Justiça</a>
             <a href="../direitos/defensoria-publica.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Defensoria Pública e Assistência Jurídica Gratuita</a>
@@ -1372,7 +1373,7 @@
             <a href="../direitos/vulnerabilidade.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Direitos da Pessoa com Diabetes em Situação de Vulnerabilidade</a>
             <a href="../direitos/incorporacao-conitec.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Incorporação de Novos Medicamentos ao SUS</a>
             <a href="../direitos/instrumentos-juridicos.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Instrumentos Jurídicos Aplicáveis</a>
-            <a href="../direitos/medicamentos-insumos-sus.html" class="side-menu-item"><i class="fa fa-medkit"></i> Medicamentos e Insumos Fornecidos pelo SUS</a>
+            <a href="../direitos/medicamentos-insumos-sus.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Medicamentos e Insumos Fornecidos pelo SUS</a>
             <a href="../direitos/politicas-publicas.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Políticas Públicas para Pessoas com Diabetes</a>
             <a href="../direitos/responsabilidade-estado.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Responsabilidade do Estado</a>
             <a href="../direitos/tratamentos-nao-disponibilizados.html" class="side-menu-item"><i class="fa fa-balance-scale"></i> Tratamentos Não Disponibilizados pelo SUS</a>
@@ -1380,7 +1381,7 @@
     </aside>
 
     <!-- CONTEÚDO -->
-    <div class="main-wrap">
+    <main id="conteudo-principal" class="main-wrap" tabindex="-1">
 
         <h1 class="page-title">🧮 Calculadora</h1>
         <p class="page-sub">Calcule os carboidratos da refeição e a dose de insulina necessária</p>
@@ -1388,17 +1389,17 @@
         <!-- CONFIGURAÇÕES -->
         <div class="config-bar">
             <div class="config-group">
-                <label>Fator de Insulina (FI)</label>
+                <label for="cfg-fi">Fator de Insulina (FI)</label>
                 <input type="number" id="cfg-fi" value="15" min="1" max="100" step="1">
                 <small style="font-size:11px;color:var(--texto-mudo);">g de carbo por 1 UI</small>
             </div>
             <div class="config-group">
-                <label>Fator de Correção (FC)</label>
+                <label for="cfg-fc">Fator de Correção (FC)</label>
                 <input type="number" id="cfg-fc" value="40" min="1" max="200" step="1">
                 <small style="font-size:11px;color:var(--texto-mudo);">mg/dL por 1 UI</small>
             </div>
             <div class="config-group">
-                <label>Glicemia Alvo (mg/dL)</label>
+                <label for="cfg-alvo">Glicemia Alvo (mg/dL)</label>
                 <input type="number" id="cfg-alvo" value="120" min="60" max="200" step="5">
             </div>
             <div class="config-hint">
@@ -1435,7 +1436,7 @@
                 <!-- Busca -->
                 <div class="food-search-wrap">
                     <i class="fa fa-search"></i>
-                    <input type="text" id="food-search" class="food-search"
+                    <input type="text" id="food-search" class="food-search" aria-label="Buscar alimento"
                         placeholder="Buscar alimento... (ex: arroz, banana)">
                     <div class="food-dropdown" id="food-dropdown"></div>
                 </div>
@@ -1474,7 +1475,7 @@
 
                 <!-- Glicemia atual (slider) -->
                 <div class="field-group">
-                    <label>Glicemia Atual</label>
+                    <label for="glic-slider">Glicemia Atual</label>
                     <div class="glicemia-val" id="glic-val" style="color:var(--verde)">120</div>
                     <div class="glicemia-label" id="glic-label" style="color:var(--verde)">✅ Normal</div>
                     <input type="range" id="glic-slider" min="40" max="400" value="120" step="1"
@@ -1487,7 +1488,7 @@
 
                 <!-- Bolus de refeição -->
                 <div class="field-group">
-                    <label>Carboidratos da Refeição (g)</label>
+                    <label for="carb-input">Carboidratos da Refeição (g)</label>
                     <input type="number" id="carb-input" class="field-input big" value="0" min="0" max="500"
                         placeholder="0">
                 </div>
@@ -1498,7 +1499,7 @@
                 </button>
 
                 <!-- Resultado -->
-                <div class="result-box ok" id="result-box">
+                <div class="result-box ok" id="result-box" aria-live="polite">
                     <div class="rb-label">Dose Total Sugerida</div>
                     <div class="rb-dose" id="rb-dose">—</div>
                     <div class="rb-unit">unidades de insulina</div>
@@ -1527,7 +1528,7 @@
             </div>
         </div>
 
-    </div><!-- /main-wrap -->
+    </main><!-- /main-wrap -->
 
     <script>
         /* ═══════════════════════════════════════════════
@@ -1951,6 +1952,7 @@
             });
         })();
     </script>
+    <script src="../assets/glico-shared.js" defer></script>
 </body>
 
 </html>
